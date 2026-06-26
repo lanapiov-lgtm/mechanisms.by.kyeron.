@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQA AS Chemistry — Mechanisms Trainer</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a212b; --panel2:#222c38; --line:#33414f;
+    --ink:#e8eef3; --mut:#9fb0bf; --acc:#4fc3f7; --acc2:#7e57c2;
+    --good:#5ec97a; --bad:#ef5d6a; --warn:#f2c14e;
+    --arrow:#ff7043; --radical:#ba68c8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;}
+  header{background:linear-gradient(135deg,#15202b,#1d2a38);padding:18px 22px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:50;}
+  header h1{margin:0;font-size:20px;letter-spacing:.3px}
+  header p{margin:4px 0 0;color:var(--mut);font-size:13px}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px}
+  .modebar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .modebtn{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:9px 16px;
+    border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .modebtn:hover{border-color:var(--acc)}
+  .modebtn.active{background:var(--acc);color:#06222e;border-color:var(--acc)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+    padding:3px 9px;border-radius:20px;margin-right:6px}
+  .tag.sub{background:#1e3a4a;color:var(--acc)}
+  .tag.add{background:#2a2140;color:#b39ddb}
+  .tag.rad{background:#3a1f3f;color:var(--radical)}
+  .tag.elim{background:#1f3a2a;color:var(--good)}
+  h2{font-size:18px;margin:2px 0 8px}
+  h3{font-size:15px;color:var(--acc);margin:18px 0 8px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .meta div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px}
+  .meta b{color:var(--acc);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .stagebox{background:#fafdff;border-radius:9px;margin:10px 0;padding:4px}
+  .stage{position:relative;min-height:248px}
+  .flayer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    opacity:1;transition:opacity .55s ease-in-out}
+  svg{display:block;max-width:560px;width:100%;height:auto;margin:0 auto}
+  .caption{font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);
+    border-radius:9px;padding:10px 13px;margin-top:8px;min-height:20px}
+  .stepbadge{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:4px}
+  .lcontrols{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .hintline{font-size:13px;color:var(--warn);font-weight:600}
+  .eqblock{font-family:Georgia,serif;font-size:19px;color:#16222c;background:#fafdff;border-radius:9px;
+    padding:22px 16px;text-align:center;line-height:1.9;margin:10px 0}
+  .marks{background:#14271c;border:1px solid #2c5238;border-radius:9px;padding:11px 13px;margin-top:12px;font-size:13px}
+  .marks b{color:var(--good)}
+  ul{margin:6px 0;padding-left:20px}
+  li{margin:3px 0}
+  .muted{color:var(--mut);font-size:13px}
+  /* quiz */
+  .qmeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+  .pill{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13px;font-weight:600}
+  .qtext{font-size:16px;margin:8px 0 14px}
+  .opts{display:grid;gap:9px}
+  .opt{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;
+    transition:.12s;font-size:14px}
+  .opt:hover{border-color:var(--acc)}
+  .opt.sel{border-color:var(--acc);background:#16313e}
+  .opt.correct{border-color:var(--good);background:#16301f}
+  .opt.wrong{border-color:var(--bad);background:#321a1d}
+  .btn{background:var(--acc);color:#06222e;border:none;padding:11px 20px;border-radius:10px;font-weight:700;
+    cursor:pointer;font-size:14px;transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .qfoot{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  .fb{padding:12px 14px;border-radius:10px;margin-top:14px;font-size:14px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#14271c;border:1px solid #2c5238}
+  .fb.no{background:#2a1518;border:1px solid #6b2c33}
+  .fb b{color:var(--ink)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .toolbar .lbl{font-size:12px;color:var(--mut)}
+  .arrowsvg{background:#fafdff;border:1px solid var(--line);border-radius:9px;cursor:crosshair}
+  .anchor{fill:rgba(79,195,247,0.0);stroke:rgba(79,195,247,0.0);cursor:pointer;transition:.1s}
+  .arrowsvg:hover .anchor{fill:rgba(79,195,247,0.12);stroke:rgba(79,195,247,0.45)}
+  .anchor.armed{fill:rgba(94,201,122,0.35)!important;stroke:var(--good)!important;stroke-width:2}
+  .anchor.hint{fill:rgba(242,193,78,0.22)}
+  .progress{height:6px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:10px}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:.3s}
+  .scorebig{font-size:40px;font-weight:800;text-align:center;margin:10px 0}
+  .legend{font-size:12px;color:var(--mut);margin-top:4px}
+  .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px}
+  .dot{width:14px;height:3px;display:inline-block;border-radius:2px}
+  .arrow-clickable{cursor:pointer}
+  @keyframes pulseA{0%,100%{opacity:.5}50%{opacity:1}}
+  .arrow-pulse{animation:pulseA 1.25s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚗️ AQA AS Chemistry — Mechanisms Trainer</h1>
+  <p>Year 1 organic mechanisms · displayed formulae · click the arrows to watch each step, then quiz yourself (AQA Paper 2)</p>
+  <div class="modebar">
+    <button class="modebtn active" data-mode="learn">📘 Learn</button>
+    <button class="modebtn" data-mode="quiz">🎯 Quiz Mode</button>
+  </div>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================================================
+   SVG / CURLY-ARROW HELPERS
+   ============================================================ */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+// curved arrow from (x1,y1)->(x2,y2). bow=curvature, half=fish-hook (1 electron)
+function curlyPath(x1,y1,x2,y2,bow,half,color){
+  const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len,ny=dx/len, cx=mx+nx*bow,cy=my+ny*bow;
+  const g=el("g");
+  const p=el("path",{d:`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,fill:"none",stroke:color,"stroke-width":2.4,class:"cp-line"});
+  g.appendChild(p);
+  const ax=x2-cx,ay=y2-cy,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,px=-uy,py=ux;
+  const hl=10,hw=5.5,baseX=x2-ux*hl,baseY=y2-uy*hl;
+  let head;
+  if(half) head=el("line",{x1:x2,y1:y2,x2:baseX+px*hw,y2:baseY+py*hw,stroke:color,"stroke-width":2.4,class:"cp-head"});
+  else head=el("path",{d:`M ${x2} ${y2} L ${baseX+px*hw} ${baseY+py*hw} L ${baseX-px*hw} ${baseY-py*hw} Z`,fill:color,class:"cp-head"});
+  g.appendChild(head);
+  return g;
+}
+
+function txt(x,y,s,size=22,col="#16222c",weight=600){
+  const t=el("text",{x,y,"text-anchor":"middle","dominant-baseline":"middle",
+    "font-family":"Georgia,serif","font-size":size,fill:col,"font-weight":weight});
+  t.textContent=s;
+  return t;
+}
+function bondLine(x1,y1,x2,y2){return el("line",{x1,y1,x2,y2,stroke:"#16222c","stroke-width":2.4});}
+
+// Build a molecule SVG from a spec (displayed formula). interactive=true adds clickable anchors.
+function buildMolecule(spec,interactive){
+  const svg=el("svg",{viewBox:"0 0 560 240",width:560,height:240,class:interactive?"arrowsvg":""});
+  (spec.bonds||[]).forEach(b=>{
+    if(b.double){ // offset perpendicular to bond direction
+      const dx=b.x2-b.x1,dy=b.y2-b.y1,l=Math.hypot(dx,dy)||1,ox=-dy/l*3.2,oy=dx/l*3.2;
+      svg.appendChild(bondLine(b.x1+ox,b.y1+oy,b.x2+ox,b.y2+oy)); // σ component (stays)
+      const pi=bondLine(b.x1-ox,b.y1-oy,b.x2-ox,b.y2-oy);        // π component (can fold)
+      if(b.breakable||b.forming){
+        pi.classList.add("pi-bond");
+        if(b.forming)pi.classList.add("forming");
+        pi.dataset.px=b.x1;pi.dataset.py=b.y1; // hinge point = first carbon
+      }
+      svg.appendChild(pi);
+    }else svg.appendChild(bondLine(b.x1,b.y1,b.x2,b.y2));
+  });
+  (spec.atoms||[]).forEach(a=>svg.appendChild(txt(a.x,a.y,a.s,a.size||22,a.col||"#16222c",a.weight||600)));
+  (spec.lone||[]).forEach(l=>{
+    const vert=l.vert;
+    if(vert){svg.appendChild(el("circle",{cx:l.x,cy:l.y-4,r:2.4,fill:"#16222c"}));svg.appendChild(el("circle",{cx:l.x,cy:l.y+4,r:2.4,fill:"#16222c"}));}
+    else{svg.appendChild(el("circle",{cx:l.x-4,cy:l.y,r:2.4,fill:"#16222c"}));svg.appendChild(el("circle",{cx:l.x+4,cy:l.y,r:2.4,fill:"#16222c"}));}
+  });
+  (spec.charges||[]).forEach(c=>svg.appendChild(txt(c.x,c.y,c.s,c.size||17,c.col||"#b3261e",700)));
+  const anchorMap={};
+  if(interactive){
+    (spec.anchors||[]).forEach(an=>{
+      const c=el("circle",{cx:an.x,cy:an.y,r:16,class:"anchor","data-id":an.id});
+      svg.appendChild(c);anchorMap[an.id]={x:an.x,y:an.y,el:c};
+    });
+  }
+  return {svg,anchorMap};
+}
+
+// draw arrows (static) onto svg
+function drawArrows(svg,spec,arrows,color){
+  const map={};(spec.anchors||[]).forEach(a=>map[a.id]={x:a.x,y:a.y});
+  arrows.forEach(ar=>{
+    const a=map[ar.from],b=map[ar.to];if(!a||!b)return;
+    const col=color||(ar.half?getCSS("--radical"):getCSS("--arrow"));
+    svg.appendChild(curlyPath(a.x,a.y,b.x,b.y,ar.bow!=null?ar.bow:(spec.bow||-30),!!ar.half,col));
+  });
+}
+
+/* ============================================================
+   DISPLAYED-FORMULA MOLECULE SPECS
+   canvas 560 x 240. Every atom + every bond shown.
+   ============================================================ */
+
+/* ---- ELECTROPHILIC ADDITION: ethene + HBr ---- */
+const SPEC_EA1={ // reactants
+  bonds:[
+    {x1:190,y1:120,x2:270,y2:120,double:true,breakable:true},
+    {x1:190,y1:120,x2:152,y2:90},{x1:190,y1:120,x2:152,y2:150},
+    {x1:270,y1:120,x2:308,y2:90},{x1:270,y1:120,x2:308,y2:150},
+    {x1:430,y1:96,x2:430,y2:148},
+  ],
+  atoms:[
+    {x:190,y:120,s:"C"},{x:270,y:120,s:"C"},
+    {x:144,y:84,s:"H"},{x:144,y:156,s:"H"},{x:316,y:84,s:"H"},{x:316,y:156,s:"H"},
+    {x:430,y:82,s:"H"},{x:430,y:162,s:"Br"},
+  ],
+  anchors:[
+    {id:"db",x:230,y:110},{id:"hAtom",x:430,y:88},{id:"hbrBond",x:430,y:122},{id:"brAtom",x:430,y:156},
+  ],
+  correct:[{from:"db",to:"hAtom",bow:-46},{from:"hbrBond",to:"brAtom",bow:-22}],
+  bow:-36
+};
+const SPEC_EA2={ // carbocation + Br-
+  bonds:[
+    {x1:190,y1:120,x2:270,y2:120},
+    {x1:190,y1:120,x2:152,y2:90},{x1:190,y1:120,x2:152,y2:150},{x1:190,y1:120,x2:190,y2:170},
+    {x1:270,y1:120,x2:308,y2:90},{x1:270,y1:120,x2:308,y2:150},
+  ],
+  atoms:[
+    {x:190,y:120,s:"C"},{x:270,y:120,s:"C"},
+    {x:144,y:84,s:"H"},{x:144,y:156,s:"H"},{x:190,y:182,s:"H"},
+    {x:316,y:84,s:"H"},{x:316,y:156,s:"H"},
+    {x:450,y:120,s:"Br"},
+  ],
+  charges:[{x:300,y:98,s:"+"},{x:486,y:102,s:"–"}],
+  lone:[{x:450,y:96,vert:false},{x:424,y:120},{x:450,y:144,vert:false}],
+  anchors:[{id:"brLone",x:450,y:94},{id:"cPlus",x:270,y:120}],
+  correct:[{from:"brLone",to:"cPlus",bow:30}],
+  bow:30
+};
+const SPEC_EA_PROD={ // bromoethane
+  bonds:[
+    {x1:190,y1:120,x2:270,y2:120},{x1:270,y1:120,x2:350,y2:120},
+    {x1:190,y1:120,x2:152,y2:90},{x1:190,y1:120,x2:152,y2:150},{x1:190,y1:120,x2:190,y2:170},
+    {x1:270,y1:120,x2:270,y2:88},{x1:270,y1:120,x2:270,y2:152},
+  ],
+  atoms:[
+    {x:190,y:120,s:"C"},{x:270,y:120,s:"C"},
+    {x:144,y:84,s:"H"},{x:144,y:156,s:"H"},{x:190,y:182,s:"H"},
+    {x:270,y:74,s:"H"},{x:270,y:166,s:"H"},{x:368,y:120,s:"Br"},
+  ],
+  anchors:[],bow:0
+};
+
+/* ---- NUCLEOPHILIC SUBSTITUTION: bromoethane + OH- ---- */
+const SPEC_NS={
+  bonds:[
+    {x1:150,y1:120,x2:240,y2:120},{x1:240,y1:120,x2:330,y2:120},
+    {x1:150,y1:120,x2:112,y2:90},{x1:150,y1:120,x2:112,y2:150},{x1:150,y1:120,x2:150,y2:170},
+    {x1:240,y1:120,x2:240,y2:88},{x1:240,y1:120,x2:240,y2:152},
+    {x1:440,y1:172,x2:474,y2:172},
+  ],
+  atoms:[
+    {x:150,y:120,s:"C"},{x:240,y:120,s:"C"},
+    {x:104,y:84,s:"H"},{x:104,y:156,s:"H"},{x:150,y:182,s:"H"},
+    {x:240,y:74,s:"H"},{x:240,y:166,s:"H"},{x:348,y:120,s:"Br"},
+    {x:432,y:172,s:"O"},{x:482,y:172,s:"H"},
+  ],
+  charges:[{x:430,y:150,s:"–"}],
+  lone:[{x:432,y:150,vert:false}],
+  anchors:[
+    {id:"ohLone",x:432,y:150},{id:"cAtom",x:240,y:120},{id:"cbrBond",x:288,y:120},{id:"brAtom",x:348,y:120},
+  ],
+  correct:[{from:"ohLone",to:"cAtom",bow:48},{from:"cbrBond",to:"brAtom",bow:-22}],
+  bow:40
+};
+const SPEC_NS_PROD={ // ethanol + Br-
+  bonds:[
+    {x1:150,y1:120,x2:240,y2:120},{x1:240,y1:120,x2:330,y2:120},{x1:330,y1:120,x2:372,y2:120},
+    {x1:150,y1:120,x2:112,y2:90},{x1:150,y1:120,x2:112,y2:150},{x1:150,y1:120,x2:150,y2:170},
+    {x1:240,y1:120,x2:240,y2:88},{x1:240,y1:120,x2:240,y2:152},
+  ],
+  atoms:[
+    {x:150,y:120,s:"C"},{x:240,y:120,s:"C"},
+    {x:104,y:84,s:"H"},{x:104,y:156,s:"H"},{x:150,y:182,s:"H"},
+    {x:240,y:74,s:"H"},{x:240,y:166,s:"H"},
+    {x:330,y:120,s:"O"},{x:382,y:120,s:"H"},{x:470,y:120,s:"Br"},
+  ],
+  charges:[{x:494,y:102,s:"–"}],
+  lone:[{x:330,y:96,vert:false},{x:330,y:144,vert:false}],
+  anchors:[],bow:0
+};
+
+/* ---- ELIMINATION: 2-bromopropane + OH- ---- */
+const SPEC_EL={
+  bonds:[
+    {x1:150,y1:130,x2:240,y2:130},{x1:240,y1:130,x2:330,y2:130},
+    {x1:150,y1:130,x2:150,y2:84},{x1:150,y1:130,x2:112,y2:130},{x1:150,y1:130,x2:150,y2:176},
+    {x1:240,y1:130,x2:240,y2:88},{x1:240,y1:130,x2:240,y2:196},
+    {x1:330,y1:130,x2:330,y2:88},{x1:330,y1:130,x2:378,y2:130},{x1:330,y1:130,x2:330,y2:176},
+    {x1:450,y1:72,x2:486,y2:72},
+  ],
+  atoms:[
+    {x:150,y:130,s:"C"},{x:240,y:130,s:"C"},{x:330,y:130,s:"C"},
+    {x:150,y:72,s:"H"},{x:100,y:130,s:"H"},{x:150,y:188,s:"H"},
+    {x:240,y:74,s:"H"},{x:240,y:210,s:"Br"},
+    {x:330,y:74,s:"H"},{x:386,y:130,s:"H"},{x:330,y:188,s:"H"},
+    {x:442,y:72,s:"O"},{x:494,y:72,s:"H"},
+  ],
+  charges:[{x:430,y:54,s:"–"}],
+  lone:[{x:442,y:50,vert:false}],
+  anchors:[
+    {id:"ohLone",x:442,y:50},{id:"hAtom",x:150,y:78},{id:"chBond",x:150,y:106},
+    {id:"ccBond",x:195,y:130},{id:"cbrBond",x:240,y:165},{id:"brAtom",x:240,y:204},
+  ],
+  correct:[{from:"ohLone",to:"hAtom",bow:-34},{from:"chBond",to:"ccBond",bow:-26},{from:"cbrBond",to:"brAtom",bow:26}],
+  bow:26
+};
+const SPEC_EL_PROD={ // propene + H2O + Br-
+  bonds:[
+    {x1:150,y1:130,x2:240,y2:130,double:true,forming:true},{x1:240,y1:130,x2:330,y2:130},
+    {x1:150,y1:130,x2:112,y2:130},{x1:150,y1:130,x2:150,y2:176},
+    {x1:240,y1:130,x2:240,y2:88},
+    {x1:330,y1:130,x2:330,y2:88},{x1:330,y1:130,x2:378,y2:130},{x1:330,y1:130,x2:330,y2:176},
+  ],
+  atoms:[
+    {x:150,y:130,s:"C"},{x:240,y:130,s:"C"},{x:330,y:130,s:"C"},
+    {x:100,y:130,s:"H"},{x:150,y:188,s:"H"},
+    {x:240,y:74,s:"H"},
+    {x:330,y:74,s:"H"},{x:386,y:130,s:"H"},{x:330,y:188,s:"H"},
+    {x:470,y:130,s:"+ H₂O + Br⁻",size:16},
+  ],
+  anchors:[],bow:0
+};
+
+/* ============================================================
+   LEARN MODE — mechanisms as animated frames
+   ============================================================ */
+const LEARN=[
+ {
+  tag:["rad","Free-radical substitution"],title:"Free-radical substitution",
+  example:"CH₄ + Cl₂ → CH₃Cl + HCl",
+  meta:{Reagent:"Cl₂ (or Br₂)",Conditions:"UV light",Type:"Free-radical substitution",Attacks:"Alkanes"},
+  radical:true,
+  frames:[
+    {badge:"1 · Initiation",eq:"Cl–Cl  →  Cl•  +  •Cl",caption:"UV light breaks Cl–Cl by HOMOLYTIC fission — each atom keeps one electron (fish-hook arrows)."},
+    {badge:"2 · Propagation (step 1)",eq:"Cl•  +  CH₄  →  •CH₃  +  HCl",caption:"A Cl radical removes an H from methane, making a methyl radical. Radical in → radical out."},
+    {badge:"2 · Propagation (step 2)",eq:"•CH₃  +  Cl₂  →  CH₃Cl  +  Cl•",caption:"The methyl radical reacts with Cl₂, forming the product and regenerating a Cl radical → chain continues."},
+    {badge:"3 · Termination",eq:"•CH₃  +  Cl•  →  CH₃Cl",caption:"Two radicals combine. No new radical is formed, so the chain stops. (Also Cl•+Cl•→Cl₂, •CH₃+•CH₃→C₂H₆.)"},
+  ],
+  marks:["<b>Initiation</b> must say 'UV light' + homolytic fission.",
+    "<b>Propagation</b>: two equations, each with a radical in and a radical out.",
+    "<b>Termination</b>: any two radicals combining (no new radical).",
+    "Use <b>•</b> for the unpaired electron in every radical.",
+    "Limitation: gives a mixture + further substitution (CH₂Cl₂, CHCl₃ …)."]
+ },
+ {
+  tag:["add","Electrophilic addition"],title:"Electrophilic addition",
+  example:"CH₂=CH₂ + HBr → CH₃CH₂Br",
+  meta:{Reagent:"HBr / H₂SO₄ / Br₂",Conditions:"Room temp",Type:"Electrophilic addition",Attacks:"Alkenes (C=C)"},
+  radical:false,
+  frames:[
+    {spec:SPEC_EA1,arrows:SPEC_EA1.correct,badge:"Step 1",caption:"The electron-rich C=C π bond attacks the δ+ H. The H–Br bond breaks heterolytically → carbocation + Br⁻."},
+    {spec:SPEC_EA2,arrows:SPEC_EA2.correct,badge:"Step 2",caption:"A lone pair on Br⁻ attacks the positive carbon, forming the C–Br bond."},
+    {spec:SPEC_EA_PROD,arrows:[],badge:"Product",caption:"Bromoethane formed. ✓"},
+  ],
+  marks:["Step-1 arrows must start from the <b>C=C</b> (not a single C) and from the <b>H–Br bond</b> to Br.",
+    "Show the <b>carbocation</b> with + on the correct carbon.",
+    "<b>Markovnikov</b>: with unsymmetrical alkenes, H adds to give the <b>more stable</b> carbocation (3°>2°>1°).",
+    "Final arrow starts from a <b>lone pair</b> on Br⁻ → C⁺."]
+ },
+ {
+  tag:["sub","Nucleophilic substitution"],title:"Nucleophilic substitution",
+  example:"CH₃CH₂Br + OH⁻ → CH₃CH₂OH + Br⁻",
+  meta:{Reagent:"NaOH(aq) / CN⁻ / NH₃",Conditions:"Warm, aqueous, reflux",Type:"Nucleophilic substitution",Attacks:"Haloalkanes"},
+  radical:false,
+  frames:[
+    {spec:SPEC_NS,arrows:SPEC_NS.correct,badge:"One step",caption:"OH⁻ donates a lone pair to the δ+ carbon; at the same time the C–Br bond breaks and Br leaves as Br⁻."},
+    {spec:SPEC_NS_PROD,arrows:[],badge:"Products",caption:"Ethanol + Br⁻ formed. ✓"},
+  ],
+  marks:["First arrow starts from the <b>lone pair</b> (or – charge) on the nucleophile.",
+    "Second arrow from the <b>C–Br bond</b> → Br (leaves as Br⁻).",
+    "Rate depends on bond enthalpy: C–I fastest, C–F slowest.",
+    "OH⁻→alcohol; CN⁻→nitrile (+1 C); NH₃(excess)→amine."]
+ },
+ {
+  tag:["elim","Elimination"],title:"Elimination",
+  example:"CH₃CHBrCH₃ + OH⁻ → CH₃CH=CH₂ + H₂O + Br⁻",
+  meta:{Reagent:"KOH / NaOH in ethanol",Conditions:"Ethanolic, heat (reflux)",Type:"Elimination",Attacks:"Haloalkanes"},
+  radical:false,
+  frames:[
+    {spec:SPEC_EL,arrows:SPEC_EL.correct,badge:"One step",caption:"OH⁻ acts as a BASE: removes an H from the adjacent carbon; those C–H electrons form a C=C; the C–Br bond breaks → Br⁻."},
+    {spec:SPEC_EL_PROD,arrows:[],badge:"Product",caption:"Propene formed (+ H₂O + Br⁻). ✓"},
+  ],
+  marks:["Same reagent as substitution — <b>conditions decide</b>: aqueous = substitution; <b>ethanolic + heat = elimination</b>.",
+    "Three arrows; the middle one forms the <b>C=C</b> double bond.",
+    "OH⁻ acts as a <b>base</b> here (removes H⁺), not a nucleophile.",
+    "Can give more than one alkene — state the major product if asked."]
+ },
+];
+
+/* ============================================================
+   QUIZ BANK
+   ============================================================ */
+const QUIZ=[
+ {type:"mcq",topic:"Identify",q:"Ethene is reacted with bromine water at room temperature. Name the mechanism.",
+  opts:["Electrophilic addition","Nucleophilic substitution","Free-radical substitution","Elimination"],ans:0,
+  fb:"C=C is electron-rich and attacks Br₂ (induced-dipole electrophile). Decolourises bromine water — the test for C=C."},
+ {type:"mcq",topic:"Classify species",q:"In the reaction of bromoethane with OH⁻ (aqueous), what role does OH⁻ play?",
+  opts:["Nucleophile — donates a lone pair to the δ+ carbon","Electrophile — accepts an electron pair","Free radical","Base — removes a proton"],ans:0,
+  fb:"In AQUEOUS conditions OH⁻ is a nucleophile (lone pair → δ+ C). Only ethanolic/heat makes it act as a base (elimination)."},
+ {type:"arrows",topic:"Place curly arrows",q:"Place the TWO curly arrows for STEP 1 of the electrophilic addition of HBr to ethene.",
+  diagram:SPEC_EA1,hint:"One arrow: C=C double bond → the H. One arrow: H–Br bond → the Br.",
+  fb:"π electrons attack δ+ H; H–Br breaks heterolytically so Br takes both electrons → leaves as Br⁻, giving a carbocation."},
+ {type:"mcq",topic:"Markovnikov",q:"When HBr adds to propene (CH₃CH=CH₂), the major product is 2-bromopropane. Why?",
+  opts:["The secondary carbocation is more stable than the primary one","The primary carbocation is more stable","Br always adds to the end carbon","It goes via a free-radical mechanism"],ans:0,
+  fb:"H⁺ adds to give the more stable carbocation. Secondary > primary because alkyl groups are electron-releasing and stabilise the + charge."},
+ {type:"arrows",topic:"Place curly arrows",q:"Place the curly arrow for STEP 2 of electrophilic addition: Br⁻ attacking the carbocation.",
+  diagram:SPEC_EA2,hint:"One arrow from a lone pair on Br⁻ → the positively charged carbon.",
+  fb:"Nucleophilic Br⁻ donates a lone pair to the electron-deficient C⁺, forming the C–Br bond and the neutral product."},
+ {type:"arrows",topic:"Place curly arrows",q:"Place the TWO curly arrows for the nucleophilic substitution of bromoethane by OH⁻.",
+  diagram:SPEC_NS,hint:"One arrow: lone pair on OH⁻ → the δ+ carbon. One arrow: C–Br bond → Br.",
+  fb:"OH⁻ donates a lone pair to the δ+ carbon; the C–Br bond breaks and Br leaves as Br⁻. Product: ethanol."},
+ {type:"mcq",topic:"Conditions",q:"Which condition causes a haloalkane + OH⁻ to undergo ELIMINATION rather than substitution?",
+  opts:["OH⁻ dissolved in ethanol, heated","OH⁻ dissolved in water, warm","UV light","Dilute acid"],ans:0,
+  fb:"Ethanolic + heat → elimination (OH⁻ = base). Aqueous + warm → substitution (OH⁻ = nucleophile). Same reagent, different conditions. Classic AQA trap."},
+ {type:"arrows",topic:"Place curly arrows",q:"Place the THREE curly arrows for the elimination of HBr from 2-bromopropane by OH⁻.",
+  diagram:SPEC_EL,hint:"Arrow 1: OH⁻ lone pair → H. Arrow 2: C–H bond → the C–C bond (makes C=C). Arrow 3: C–Br bond → Br.",
+  fb:"OH⁻ removes H⁺ (as a base); those C–H electrons form the C=C; the C–Br bond breaks and Br leaves. Product: propene."},
+ {type:"mcq",topic:"Free radicals",q:"Which equation represents the INITIATION step in the chlorination of methane?",
+  opts:["Cl₂ → 2Cl•  (UV light)","Cl• + CH₄ → •CH₃ + HCl","•CH₃ + Cl₂ → CH₃Cl + Cl•","Cl• + Cl• → Cl₂"],ans:0,
+  fb:"Initiation = UV breaks Cl–Cl homolytically into two radicals. (B/C propagation; D termination.)"},
+ {type:"mcq",topic:"Free radicals",q:"Which is a TERMINATION step?",
+  opts:["•CH₃ + Cl• → CH₃Cl","Cl₂ → 2Cl•","Cl• + CH₄ → •CH₃ + HCl","•CH₃ + Cl₂ → CH₃Cl + Cl•"],ans:0,
+  fb:"Termination = two radicals combine with NO new radical formed, so the chain stops."},
+ {type:"mcq",topic:"Free radicals",q:"What type of bond fission occurs throughout free-radical substitution?",
+  opts:["Homolytic — each atom takes one electron","Heterolytic — one atom takes both electrons","Dative","Ionic"],ans:0,
+  fb:"Radical mechanisms are homolytic (single-electron, fish-hook arrows). Heterolytic fission gives ions, used in the polar mechanisms."},
+ {type:"mcq",topic:"Identify",q:"Haloalkanes are warmed with aqueous AgNO₃ in ethanol. C–I reacts fastest, C–F slowest. Why?",
+  opts:["C–I has the lowest bond enthalpy, so it breaks most easily","C–I is the most polar bond","Iodine is the most electronegative","Fluorine forms the most stable radical"],ans:0,
+  fb:"Rate depends on bond enthalpy, NOT polarity. The weaker C–I bond breaks more easily even though C–F is more polar."},
+ {type:"mcq",topic:"Reagents",q:"Bromoethane is heated with excess ethanolic ammonia. Product and mechanism?",
+  opts:["Ethylamine, via nucleophilic substitution","Ethanol, via elimination","Ethene, via elimination","Ethanenitrile, via addition"],ans:0,
+  fb:"NH₃ is the nucleophile (lone pair on N → δ+ C). Excess NH₃ gives the primary amine, ethylamine (CH₃CH₂NH₂)."},
+];
+
+/* ============================================================
+   APP
+   ============================================================ */
+const app=document.getElementById("app");
+let mode="learn";
+document.querySelectorAll(".modebtn").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".modebtn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");mode=b.dataset.mode;
+    if(mode==="learn")renderLearn();else startQuiz();
+  };
+});
+
+/* ---------- LEARN (animated) ---------- */
+function renderLearn(){
+  app.innerHTML="";
+  const intro=document.createElement("div");intro.className="card";
+  intro.innerHTML=`<h2>The four Year 1 mechanisms</h2>
+    <p class="muted">Drawn as <b>displayed formulae</b> (every atom &amp; bond shown). For the curly-arrow mechanisms, <b>click the pulsing orange arrow</b> to fire the electrons and watch the molecule change into the next step. For free-radical, use <b>Next step ▶</b>.</p>
+    <div class="legend"><span><span class="dot" style="background:var(--arrow)"></span>full arrow = electron pair (2e⁻)</span>
+    <span><span class="dot" style="background:var(--radical)"></span>fish-hook = single electron (radicals)</span></div>`;
+  app.appendChild(intro);
+  LEARN.forEach(m=>app.appendChild(buildLearnCard(m)));
+}
+
+function buildLearnCard(m){
+  const c=document.createElement("div");c.className="card";
+  let metaHtml="";for(const k in m.meta)metaHtml+=`<div><b>${k}</b>${m.meta[k]}</div>`;
+  c.innerHTML=`<span class="tag ${m.tag[0]}">${m.tag[1]}</span><h2>${m.title}</h2>
+    <div class="muted" style="font-size:15px;font-family:Georgia,serif">${m.example}</div>
+    <div class="meta">${metaHtml}</div>`;
+  const box=document.createElement("div");box.className="stagebox";
+  const stage=document.createElement("div");stage.className="stage";
+  box.appendChild(stage);c.appendChild(box);
+  const cap=document.createElement("div");cap.className="caption";c.appendChild(cap);
+  const ctrl=document.createElement("div");ctrl.className="lcontrols";c.appendChild(ctrl);
+  const mk=document.createElement("div");mk.className="marks";
+  mk.innerHTML="<b>🎯 How AQA awards the marks:</b><ul>"+m.marks.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+  c.appendChild(mk);
+
+  let i=0,busy=false;
+
+  // build the visual element (svg or equation block) for a frame, with arrows wired to fire
+  function frameVisual(f){
+    if(f.spec){
+      const {svg}=buildMolecule(f.spec,false);
+      if(f.arrows&&f.arrows.length){
+        f.arrows.forEach(ar=>{
+          const a=ancCoord(f.spec,ar.from),b=ancCoord(f.spec,ar.to);
+          const g=curlyPath(a.x,a.y,b.x,b.y,ar.bow!=null?ar.bow:f.spec.bow,!!ar.half||m.radical,m.radical?getCSS("--radical"):getCSS("--arrow"));
+          g.classList.add("arrow-clickable","arrow-pulse");
+          g.onclick=()=>fire(svg,f);
+          svg.appendChild(g);
+        });
+      }
+      return svg;
+    }
+    const e=document.createElement("div");e.className="eqblock";e.innerHTML=f.eq;return e;
+  }
+  function layer(visual){
+    const d=document.createElement("div");d.className="flayer";d.appendChild(visual);return d;
+  }
+  function setControls(f){
+    ctrl.innerHTML="";
+    const last=i===m.frames.length-1;
+    if(!last){
+      if(f.spec&&f.arrows&&f.arrows.length){
+        const h=document.createElement("span");h.className="hintline";h.textContent="👆 Click the pulsing arrow to fire the electrons";ctrl.appendChild(h);
+      }else{
+        const nb=document.createElement("button");nb.className="btn sm";nb.textContent="Next step ▶";nb.onclick=()=>crossfade(i+1);ctrl.appendChild(nb);
+      }
+    }else{
+      const done=document.createElement("span");done.className="hintline";done.style.color="var(--good)";done.textContent="✓ Mechanism complete";ctrl.appendChild(done);
+    }
+    if(i>0){
+      const rb=document.createElement("button");rb.className="btn ghost sm";rb.textContent="↻ Replay";rb.onclick=()=>show(0);ctrl.appendChild(rb);
+    }
+  }
+  function setCaption(f){cap.innerHTML=`<span class="stepbadge">${f.badge}</span><br>${f.caption}`;}
+
+  // immediate render (initial + replay)
+  function show(idx){
+    i=idx;busy=false;
+    const f=m.frames[i];
+    stage.innerHTML="";
+    stage.appendChild(layer(frameVisual(f)));
+    setCaption(f);setControls(f);
+  }
+  // fire the curly arrows, then crossfade to next frame
+  function fire(svg,f){
+    if(busy)return;busy=true;
+    ctrl.innerHTML="";
+    svg.querySelectorAll(".arrow-clickable").forEach(g=>{
+      g.classList.remove("arrow-pulse");g.style.pointerEvents="none";
+      const line=g.querySelector(".cp-line"),head=g.querySelector(".cp-head");
+      if(line){const L=line.getTotalLength();line.style.strokeDasharray=L;line.style.strokeDashoffset=L;
+        line.getBoundingClientRect();line.style.transition="stroke-dashoffset .7s ease";line.style.strokeDashoffset=0;}
+      if(head){head.style.opacity=0;head.style.transition="opacity .3s ease .5s";requestAnimationFrame(()=>head.style.opacity=1);}
+    });
+    // π bond folds open like a hinge as its electrons leave
+    const pi=svg.querySelector(".pi-bond");
+    if(pi){
+      pi.style.transformBox="view-box";
+      pi.style.transformOrigin=pi.dataset.px+"px "+pi.dataset.py+"px";
+      pi.style.transition="transform .85s ease .35s,opacity .85s ease .35s";
+      requestAnimationFrame(()=>{pi.style.transform="rotate(34deg)";pi.style.opacity="0.12";});
+    }
+    setTimeout(()=>crossfade(i+1),1450); // hold so the electron movement + fold are clearly seen
+  }
+  // a forming π bond folds shut into place when its frame appears
+  function animateForming(scope){
+    const pi=scope.querySelector(".pi-bond.forming");
+    if(!pi)return;
+    pi.style.transformBox="view-box";
+    pi.style.transformOrigin=pi.dataset.px+"px "+pi.dataset.py+"px";
+    pi.style.transform="rotate(34deg)";pi.style.opacity="0";
+    pi.getBoundingClientRect();
+    pi.style.transition="transform .75s ease .25s,opacity .75s ease .25s";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{pi.style.transform="rotate(0deg)";pi.style.opacity="1";}));
+  }
+  // smooth crossfade: old molecule (with fired arrows) fades out as the new one fades in over it
+  function crossfade(idx){
+    idx=Math.min(idx,m.frames.length-1);
+    if(idx===i){busy=false;return;}
+    busy=true;
+    const f=m.frames[idx];
+    const oldLayer=stage.firstChild;
+    const newLayer=layer(frameVisual(f));
+    newLayer.style.opacity="0";
+    stage.appendChild(newLayer);
+    setCaption(f); // caption updates in step with the visual change
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(oldLayer)oldLayer.style.opacity="0";
+      newLayer.style.opacity="1";
+      animateForming(newLayer); // fold the new double bond shut as it appears
+    }));
+    setTimeout(()=>{
+      if(oldLayer&&oldLayer.parentNode)oldLayer.remove();
+      i=idx;busy=false;setControls(f);
+    },600);
+  }
+  show(0);
+  return c;
+}
+function ancCoord(spec,id){const a=(spec.anchors||[]).find(x=>x.id===id);return a?{x:a.x,y:a.y}:{x:0,y:0};}
+
+/* ---------- QUIZ ---------- */
+let qOrder=[],qi=0,score=0,answered=false;
+let armed=null,placedArrows=[],curMap=null,curSpec=null;
+
+function startQuiz(){
+  qOrder=[...Array(QUIZ.length).keys()];
+  for(let i=qOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qOrder[i],qOrder[j]]=[qOrder[j],qOrder[i]];}
+  qi=0;score=0;renderQ();
+}
+function renderQ(){
+  answered=false;armed=null;placedArrows=[];
+  const q=QUIZ[qOrder[qi]];app.innerHTML="";
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<div class="qmeta">
+      <span class="pill">Question ${qi+1} / ${qOrder.length}</span>
+      <span class="pill">⭐ Score ${score}</span>
+      <span class="pill">${q.topic}</span></div>
+    <div class="progress"><div style="width:${qi/qOrder.length*100}%"></div></div>
+    <div class="qtext">${q.q}</div>`;
+  if(q.type==="mcq"){
+    const opts=document.createElement("div");opts.className="opts";
+    const idx=[...Array(q.opts.length).keys()];
+    for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+    let chosen=null;
+    idx.forEach(oi=>{
+      const o=document.createElement("div");o.className="opt";o.textContent=q.opts[oi];
+      o.onclick=()=>{if(answered)return;opts.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");chosen=oi;sub.disabled=false;};
+      opts.appendChild(o);
+    });
+    c.appendChild(opts);
+    const fb=mkFeedback();const foot=document.createElement("div");foot.className="qfoot";
+    const sub=mkBtn("Check answer");sub.disabled=true;
+    sub.onclick=()=>{
+      if(answered||chosen===null)return;answered=true;sub.disabled=true;
+      opts.querySelectorAll(".opt").forEach(x=>{
+        if(x.textContent===q.opts[q.ans])x.classList.add("correct");
+        else if(x.classList.contains("sel"))x.classList.add("wrong");});
+      const ok=chosen===q.ans;if(ok)score++;
+      showFeedback(fb,ok,q.fb);next.style.display="inline-block";
+      c.querySelector(".pill:nth-child(2)").textContent=`⭐ Score ${score}`;
+    };
+    const next=mkBtn(qi<qOrder.length-1?"Next →":"See results");next.style.display="none";next.onclick=advanceQ;
+    foot.appendChild(sub);foot.appendChild(next);c.appendChild(foot);c.appendChild(fb);
+  }
+  if(q.type==="arrows"){
+    const spec=q.diagram;curSpec=spec;
+    const tb=document.createElement("div");tb.className="toolbar";
+    tb.innerHTML=`<span class="lbl">Click a <b>start</b> point (lone pair / bond / double bond), then the <b>end</b> point. Your arrows appear in orange.</span>`;
+    c.appendChild(tb);
+    const {svg,anchorMap}=buildMolecule(spec,true);curMap=anchorMap;
+    const overlay=el("g",{class:"arrow-overlay"});svg.appendChild(overlay);
+    Object.entries(anchorMap).forEach(([id,a])=>{a.el.onclick=()=>{if(answered)return;onAnchorClick(id,svg,overlay);};});
+    c.appendChild(svg);
+    const ctr=document.createElement("div");ctr.className="toolbar";
+    const undo=mkBtn("↶ Undo");undo.className="btn ghost";undo.onclick=()=>{if(answered)return;placedArrows.pop();redraw(svg,overlay);};
+    const clr=mkBtn("Clear");clr.className="btn ghost";clr.onclick=()=>{if(answered)return;placedArrows=[];armed=null;Object.values(curMap).forEach(a=>a.el.classList.remove("armed"));redraw(svg,overlay);};
+    const hintb=mkBtn("💡 Show hint");hintb.className="btn ghost";
+    const hintbox=document.createElement("div");hintbox.className="legend";hintbox.style.display="none";hintbox.style.marginLeft="4px";hintbox.innerHTML="↳ "+q.hint;
+    hintb.onclick=()=>{const on=hintbox.style.display==="none";hintbox.style.display=on?"block":"none";toggleHintAnchors(spec,on);};
+    ctr.appendChild(undo);ctr.appendChild(clr);ctr.appendChild(hintb);
+    c.appendChild(ctr);c.appendChild(hintbox);
+    const cnt=document.createElement("div");cnt.className="legend";cnt.id="arrowcount";cnt.textContent=`Arrows placed: 0 / ${spec.correct.length} needed`;c.appendChild(cnt);
+    const fb=mkFeedback();const foot=document.createElement("div");foot.className="qfoot";
+    const sub=mkBtn("Check arrows");
+    sub.onclick=()=>{
+      if(answered)return;answered=true;sub.disabled=true;
+      const ok=checkArrows(spec);
+      drawArrows(svg,spec,spec.correct,getCSS("--good"));
+      if(ok)score++;
+      showFeedback(fb,ok,(ok?"":"<b>Correct arrows shown in green.</b> ")+q.fb);
+      next.style.display="inline-block";
+      c.querySelector(".pill:nth-child(2)").textContent=`⭐ Score ${score}`;
+    };
+    const next=mkBtn(qi<qOrder.length-1?"Next →":"See results");next.style.display="none";next.onclick=advanceQ;
+    foot.appendChild(sub);foot.appendChild(next);c.appendChild(foot);c.appendChild(fb);
+  }
+  app.appendChild(c);
+}
+function toggleHintAnchors(spec,on){
+  if(!curMap)return;const used=new Set();spec.correct.forEach(a=>{used.add(a.from);used.add(a.to);});
+  Object.entries(curMap).forEach(([id,a])=>{if(used.has(id))a.el.classList.toggle("hint",on);});
+}
+function onAnchorClick(id,svg,overlay){
+  if(armed===null){armed=id;curMap[id].el.classList.add("armed");}
+  else if(armed===id){curMap[id].el.classList.remove("armed");armed=null;}
+  else{placedArrows.push({from:armed,to:id});curMap[armed].el.classList.remove("armed");armed=null;redraw(svg,overlay);}
+}
+function redraw(svg,overlay){
+  while(overlay.firstChild)overlay.removeChild(overlay.firstChild);
+  placedArrows.forEach(ar=>{const a=curMap[ar.from],b=curMap[ar.to];overlay.appendChild(curlyPath(a.x,a.y,b.x,b.y,30,false,getCSS("--arrow")));});
+  const cnt=document.getElementById("arrowcount");if(cnt)cnt.textContent=`Arrows placed: ${placedArrows.length} / ${curSpec.correct.length} needed`;
+}
+function checkArrows(spec){
+  if(placedArrows.length!==spec.correct.length)return false;
+  const need=spec.correct.map(a=>a.from+">"+a.to),got=placedArrows.map(a=>a.from+">"+a.to),pool=[...need];
+  for(const g of got){const k=pool.indexOf(g);if(k===-1)return false;pool.splice(k,1);}
+  return pool.length===0;
+}
+function mkBtn(label){const b=document.createElement("button");b.className="btn";b.textContent=label;return b;}
+function mkFeedback(){const d=document.createElement("div");d.className="fb";return d;}
+function showFeedback(d,ok,text){d.className="fb show "+(ok?"ok":"no");d.innerHTML=(ok?"✅ <b>Correct!</b> ":"❌ <b>Not quite.</b> ")+text;}
+function advanceQ(){qi++;if(qi>=qOrder.length)renderResults();else renderQ();}
+function renderResults(){
+  app.innerHTML="";const pct=Math.round(score/qOrder.length*100);let msg,col;
+  if(pct>=80){msg="🏆 Strong — mechanisms are becoming a confidence area. Keep arrow STARTS precise.";col="var(--good)";}
+  else if(pct>=55){msg="👍 Solid base. Re-watch the Learn animations for the ones you missed, then retry.";col="var(--warn)";}
+  else{msg="📘 Worth a focused Learn-mode pass — watch where each arrow STARTS. Then come back.";col="var(--bad)";}
+  const c=document.createElement("div");c.className="card";
+  c.innerHTML=`<h2>Quiz complete</h2><div class="scorebig" style="color:${col}">${score} / ${qOrder.length} · ${pct}%</div>
+    <p class="muted" style="text-align:center">${msg}</p>
+    <div class="qfoot" style="justify-content:center">
+      <button class="btn" id="again">🔁 New quiz (reshuffled)</button>
+      <button class="btn ghost" id="back">📘 Back to Learn</button></div>`;
+  app.appendChild(c);
+  document.getElementById("again").onclick=startQuiz;
+  document.getElementById("back").onclick=()=>document.querySelector('[data-mode="learn"]').click();
+}
+
+renderLearn();
+</script>
+</body>
+</html>
